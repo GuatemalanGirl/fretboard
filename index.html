@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>트라이어드 모바일 훈련기</title>
+  <style>
+    :root {
+      --bg: #f6f0e7;
+      --card: #fffdf8;
+      --text: #211d18;
+      --muted: #766b5f;
+      --line: #e8dccd;
+      --accent: #286f5d;
+      --accent-dark: #1f594a;
+      --soft: #e6f2ed;
+      --bad: #b84d4d;
+      --bad-soft: #fae9e9;
+      --warn: #8d6b20;
+      --warn-soft: #fbf1d7;
+      --shadow: 0 14px 36px rgba(62, 47, 28, .12);
+      --r: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--text);
+      background: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top) 12px calc(84px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at top left, rgba(40,111,93,.18), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(184,77,77,.10), transparent 38%),
+        var(--bg);
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin: 0 -12px 10px;
+      padding: 12px 12px 10px;
+      background: linear-gradient(to bottom, rgba(246,240,231,.98), rgba(246,240,231,.90));
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(232,220,205,.55);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      padding: 8px 6px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,.75);
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(62,47,28,.04);
+    }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .stat b {
+      display: block;
+      margin-top: 1px;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      color: var(--accent-dark);
+      border-color: rgba(40,111,93,.45);
+      background: var(--soft);
+    }
+
+    .card {
+      background: rgba(255,253,248,.96);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+    }
+
+    .quiz {
+      padding: 18px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid rgba(40,111,93,.25);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    select {
+      min-height: 30px;
+      max-width: 132px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--text);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 850;
+      outline: none;
+    }
+
+    .question {
+      margin: 4px 0 10px;
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      font-size: clamp(30px, 9.2vw, 48px);
+      line-height: 1.06;
+      font-weight: 980;
+      letter-spacing: -0.065em;
+    }
+
+    .hint {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice {
+      width: 100%;
+      min-height: 58px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 21px;
+      font-weight: 950;
+      letter-spacing: -0.035em;
+    }
+
+    .choice:active {
+      transform: scale(.99);
+    }
+
+    .num {
+      width: 29px;
+      height: 29px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      background: #f1e8dc;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    .choice.correct {
+      background: var(--soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .choice.correct .num {
+      background: var(--accent);
+      color: white;
+    }
+
+    .choice.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .choice.wrong .num {
+      background: var(--bad);
+      color: white;
+    }
+
+    .choice:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.good {
+      background: var(--soft);
+      border-color: rgba(40,111,93,.42);
+    }
+
+    .feedback.bad {
+      background: var(--bad-soft);
+      border-color: rgba(184,77,77,.42);
+    }
+
+    .feedback h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .feedback p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 13px;
+    }
+
+    .primary, .secondary {
+      min-height: 48px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+    }
+
+    .section {
+      margin-top: 12px;
+      padding: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.035em;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .routine {
+      display: grid;
+      gap: 8px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 9px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .step b {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+    }
+
+    .ref-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    details.ref {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.ref[open] {
+      border-color: rgba(40,111,93,.32);
+      background: #fffefb;
+    }
+
+    details.ref summary {
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 950;
+      color: var(--accent-dark);
+      list-style: none;
+    }
+
+    details.ref summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ref-body {
+      padding: 0 12px 12px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .formula {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .formula span {
+      border: 1px solid var(--line);
+      background: #f8f2ea;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .fret-card {
+      margin-top: 12px;
+      padding: 15px;
+    }
+
+    .fret-card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: -0.035em;
+    }
+
+    .fretboard {
+      display: grid;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .string {
+      display: grid;
+      grid-template-columns: 24px repeat(13, 1fr);
+      gap: 2px;
+      align-items: center;
+    }
+
+    .slabel {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 950;
+    }
+
+    .fret {
+      min-width: 0;
+      height: 21px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 950;
+    }
+
+    .fret.r {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .fret.t, .fret.f {
+      background: var(--soft);
+      border-color: rgba(40,111,93,.36);
+      color: var(--accent-dark);
+    }
+
+    .mistakes {
+      margin-top: 12px;
+      padding: 15px;
+    }
+
+    .mistake-list {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .mistake {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 10px;
+    }
+
+    .mistake strong {
+      color: var(--text);
+    }
+
+    .bottom {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(520px, 100%);
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(246,240,231,.92);
+      border-top: 1px solid rgba(232,220,205,.85);
+      backdrop-filter: blur(14px);
+      z-index: 50;
+    }
+
+    .bottom button {
+      min-height: 52px;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 950;
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>트라이어드 6대 기초</h1>
+    <p class="subtitle">풍부한 자료는 아래에, 연습은 단순하게. 한 문제씩 바로 떠올리고 맞힙니다.</p>
+
+    <div class="stats">
+      <div class="stat"><small>정답</small><b id="correct">0</b></div>
+      <div class="stat"><small>시도</small><b id="total">0</b></div>
+      <div class="stat"><small>정확도</small><b id="rate">0%</b></div>
+      <div class="stat"><small>연속</small><b id="streak">0</b></div>
+    </div>
+
+    <nav class="chips" id="chips"></nav>
+  </header>
+
+  <main>
+    <section class="card quiz">
+      <div class="meta">
+        <div class="badge" id="badge">카테고리</div>
+        <select id="keySet">
+          <option value="guitar">기타 자주 쓰는 키</option>
+          <option value="basic">자연음 키</option>
+          <option value="sharp">샵 계열</option>
+          <option value="flat">플랫 입문</option>
+          <option value="all">전체 키</option>
+        </select>
+      </div>
+
+      <div class="question" id="question">문제</div>
+      <p class="hint" id="hint">힌트</p>
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback" id="feedback">
+        <h2 id="feedbackTitle"></h2>
+        <p id="explain"></p>
+        <div class="actions">
+          <button class="primary" id="nextBtn">다음 문제</button>
+          <button class="secondary" id="againBtn">비슷한 문제</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="section-title">
+        <h2>5분 루틴</h2>
+        <span class="tiny">읽기보다 회상</span>
+      </div>
+      <div class="routine">
+        <div class="step"><b>1</b><div><strong>30초</strong><br>오늘 키 하나를 정하고 1·3·5를 말합니다.</div></div>
+        <div class="step"><b>2</b><div><strong>2분</strong><br>퀴즈를 풀되, 누르기 전에 머릿속으로 이유를 말합니다.</div></div>
+        <div class="step"><b>3</b><div><strong>1분</strong><br>오답만 다시 봅니다. “글자 문제인지, 반음 문제인지”를 구분합니다.</div></div>
+        <div class="step"><b>4</b><div><strong>1분 30초</strong><br>랜덤 모드로 섞어서 풉니다. 실제 연주에서는 항상 섞여 나오기 때문입니다.</div></div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="section-title">
+        <h2>반드시 알아야 하는 6개</h2>
+        <span class="tiny">접어서 보기</span>
+      </div>
+      <div class="ref-grid">
+        <details class="ref" open>
+          <summary>1. 음 이름 순서</summary>
+          <div class="ref-body">
+            A B C D E F G가 반복됩니다. 도수는 이 글자 순서를 기준으로 셉니다.
+            <div class="formula"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>2. 자연음 사이 반음 위치</summary>
+          <div class="ref-body">
+            E-F, B-C만 반음입니다. 나머지 자연음 사이는 온음입니다. 샵/플랫 계산의 출발점입니다.
+            <div class="formula"><span>E-F = 반음</span><span>B-C = 반음</span><span>나머지 = 온음</span></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>3. 장3도·단3도·완전5도 간격</summary>
+          <div class="ref-body">
+            메이저 트라이어드에서 3도는 장3도, 5도는 완전5도입니다.
+            <div class="formula"><span>장3도 = 반음 4</span><span>단3도 = 반음 3</span><span>완전5도 = 반음 7</span></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>4. 도수 세는 법</summary>
+          <div class="ref-body">
+            도수는 글자를 포함해서 셉니다. D의 3도는 D-E-F라서 F 계열입니다. 그래서 D 메이저의 3도는 Gb가 아니라 F#입니다.
+            <div class="formula"><span>D=1</span><span>E=2</span><span>F=3</span></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>5. 메이저 스케일 공식</summary>
+          <div class="ref-body">
+            메이저 스케일은 온-온-반-온-온-온-반입니다. 코드 1·3·5는 이 스케일에서 뽑습니다.
+            <div class="formula"><span>온</span><span>온</span><span>반</span><span>온</span><span>온</span><span>온</span><span>반</span></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>6. 트라이어드 공식</summary>
+          <div class="ref-body">
+            메이저 트라이어드는 1-3-5입니다. 더 정확히는 루트 + 장3도 + 완전5도입니다.
+            <div class="formula"><span>Major = 1</span><span>3</span><span>5</span></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card fret-card">
+      <h2 id="fretTitle">미니 지판</h2>
+      <div class="fretboard" id="fretboard"></div>
+    </section>
+
+    <section class="card mistakes">
+      <div class="section-title">
+        <h2>오답 복습</h2>
+        <span class="tiny">자동 재등장</span>
+      </div>
+      <div class="mistake-list" id="mistakes">아직 오답이 없습니다.</div>
+    </section>
+  </main>
+
+  <div class="bottom">
+    <button class="secondary" id="randomBtn">랜덤</button>
+    <button class="primary" id="bottomNextBtn">다음</button>
+  </div>
+
+  <script>
+    const categories = [
+      ["all", "전체"],
+      ["note", "음순서"],
+      ["half", "반음"],
+      ["interval", "음정"],
+      ["degree", "도수"],
+      ["scale", "스케일"],
+      ["triad", "트라이어드"]
+    ];
+
+    const noteValues = {
+      "C":0, "C#":1, "Db":1, "D":2, "D#":3, "Eb":3, "E":4, "F":5, "F#":6, "Gb":6,
+      "G":7, "G#":8, "Ab":8, "A":9, "A#":10, "Bb":10, "B":11, "A#":10
+    };
+
+    const lettersABC = ["A", "B", "C", "D", "E", "F", "G"];
+    const lettersC = ["C", "D", "E", "F", "G", "A", "B"];
+    const chromSharp = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const chromFlat = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+
+    const keySets = {
+      guitar: ["C","G","D","A","E","F","Bb"],
+      basic: ["C","D","E","F","G","A","B"],
+      sharp: ["G","D","A","E","B"],
+      flat: ["F","Bb","Eb","Ab"],
+      all: ["C","G","D","A","E","B","F","Bb","Eb","Ab"]
+    };
+
+    const majorScales = {
+      C: ["C","D","E","F","G","A","B"],
+      G: ["G","A","B","C","D","E","F#"],
+      D: ["D","E","F#","G","A","B","C#"],
+      A: ["A","B","C#","D","E","F#","G#"],
+      E: ["E","F#","G#","A","B","C#","D#"],
+      B: ["B","C#","D#","E","F#","G#","A#"],
+      F: ["F","G","A","Bb","C","D","E"],
+      Bb: ["Bb","C","D","Eb","F","G","A"],
+      Eb: ["Eb","F","G","Ab","Bb","C","D"],
+      Ab: ["Ab","Bb","C","Db","Eb","F","G"]
+    };
+
+    const majorTriads = {
+      C: ["C","E","G"],
+      G: ["G","B","D"],
+      D: ["D","F#","A"],
+      A: ["A","C#","E"],
+      E: ["E","G#","B"],
+      B: ["B","D#","F#"],
+      F: ["F","A","C"],
+      Bb: ["Bb","D","F"],
+      Eb: ["Eb","G","Bb"],
+      Ab: ["Ab","C","Eb"]
+    };
+
+    const els = {
+      chips: document.getElementById("chips"),
+      badge: document.getElementById("badge"),
+      keySet: document.getElementById("keySet"),
+      question: document.getElementById("question"),
+      hint: document.getElementById("hint"),
+      choices: document.getElementById("choices"),
+      feedback: document.getElementById("feedback"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      explain: document.getElementById("explain"),
+      correct: document.getElementById("correct"),
+      total: document.getElementById("total"),
+      rate: document.getElementById("rate"),
+      streak: document.getElementById("streak"),
+      nextBtn: document.getElementById("nextBtn"),
+      bottomNextBtn: document.getElementById("bottomNextBtn"),
+      againBtn: document.getElementById("againBtn"),
+      randomBtn: document.getElementById("randomBtn"),
+      fretTitle: document.getElementById("fretTitle"),
+      fretboard: document.getElementById("fretboard"),
+      mistakes: document.getElementById("mistakes")
+    };
+
+    const state = {
+      category: "triad",
+      current: null,
+      answered: false,
+      correct: 0,
+      total: 0,
+      streak: 0,
+      recentWrong: [],
+      reviewQueue: [],
+      forceSameCategory: false
+    };
+
+    function rand(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function rootKeys() {
+      return keySets[els.keySet.value];
+    }
+
+    function dist(from, to) {
+      return (noteValues[to] - noteValues[from] + 12) % 12;
+    }
+
+    function useFlats(root) {
+      return ["F","Bb","Eb","Ab"].includes(root);
+    }
+
+    function byVal(v, flat=false) {
+      v = ((v % 12) + 12) % 12;
+      return flat ? chromFlat[v] : chromSharp[v];
+    }
+
+    function uniqueChoices(correct, pool) {
+      const out = [correct];
+      for (const item of shuffle(pool)) {
+        if (item !== correct && !out.includes(item)) out.push(item);
+        if (out.length >= 4) break;
+      }
+      return shuffle(out);
+    }
+
+    function letterStep(root, steps) {
+      const i = lettersC.indexOf(root[0]);
+      return lettersC[(i + steps) % lettersC.length];
+    }
+
+    function explainThird(root) {
+      const triad = majorTriads[root];
+      const third = triad[1];
+      const thirdLetter = letterStep(root, 2);
+      const natural = thirdLetter;
+      const naturalDist = dist(root, natural);
+      let adjust = "";
+      if (third === natural) {
+        adjust = `${root}-${natural}가 이미 반음 4칸이라 그대로 ${third}입니다.`;
+      } else if (third.includes("#")) {
+        adjust = `${root}-${natural}는 반음 ${naturalDist}칸이라 장3도보다 좁습니다. ${natural}을 한 칸 올려 ${third}가 됩니다.`;
+      } else {
+        adjust = `${root}-${natural}는 장3도보다 넓습니다. ${natural}을 내려 ${third}가 됩니다.`;
+      }
+      return `${root}의 3도 글자는 ${thirdLetter} 계열입니다. 메이저 3도는 장3도, 즉 반음 4칸이어야 합니다. ${adjust}`;
+    }
+
+    function qNote() {
+      const base = rand(lettersABC);
+      const dir = rand(["next","prev"]);
+      const idx = lettersABC.indexOf(base);
+      const correct = dir === "next" ? lettersABC[(idx + 1) % 7] : lettersABC[(idx + 6) % 7];
+      return {
+        cat: "음 이름 순서",
+        root: "C",
+        question: dir === "next" ? `${base} 다음 글자는?` : `${base} 이전 글자는?`,
+        hint: "A B C D E F G가 반복됩니다. 도수 계산의 주소 체계입니다.",
+        choices: uniqueChoices(correct, lettersABC),
+        answer: correct,
+        explain: `${base} ${dir === "next" ? "다음" : "이전"} 글자는 ${correct}입니다. 이 순서를 알아야 D-E-F처럼 도수를 셀 수 있습니다.`
+      };
+    }
+
+    function qHalf() {
+      const pairs = [
+        ["C-D","온음"],["D-E","온음"],["E-F","반음"],["F-G","온음"],
+        ["G-A","온음"],["A-B","온음"],["B-C","반음"]
+      ];
+      const [pair, correct] = rand(pairs);
+      return {
+        cat: "자연음 반음 위치",
+        root: pair[0],
+        question: `${pair} 사이는?`,
+        hint: "E-F, B-C만 반음. 나머지는 온음입니다.",
+        choices: uniqueChoices(correct, ["온음","반음","장3도","완전5도"]),
+        answer: correct,
+        explain: `${pair} 사이는 ${correct}입니다. 샵/플랫 판단은 여기서 시작합니다. 예: D-F는 D-E 온음 + E-F 반음 = 반음 3칸입니다.`
+      };
+    }
+
+    function qInterval() {
+      const mode = rand(["formula","quality"]);
+      if (mode === "formula") {
+        const items = [
+          ["장3도", "반음 4칸"],
+          ["단3도", "반음 3칸"],
+          ["완전5도", "반음 7칸"]
+        ];
+        const [name, answer] = rand(items);
+        return {
+          cat: "음정 간격",
+          root: "C",
+          question: `${name}는?`,
+          hint: "트라이어드 계산에 필요한 핵심 간격 3개만 먼저 자동화합니다.",
+          choices: uniqueChoices(answer, ["반음 3칸","반음 4칸","반음 5칸","반음 7칸"]),
+          answer,
+          explain: `${name}는 ${answer}입니다. 메이저 트라이어드는 루트에서 장3도와 완전5도를 쌓습니다.`
+        };
+      }
+
+      const root = rand(rootKeys());
+      const thirdLetter = letterStep(root, 2);
+      const d = dist(root, thirdLetter);
+      const answer = d === 4 ? "장3도" : d === 3 ? "단3도" : `반음 ${d}칸`;
+      return {
+        cat: "음정 간격",
+        root,
+        question: `${root}-${thirdLetter}는?`,
+        hint: "반음 4칸이면 장3도, 3칸이면 단3도입니다.",
+        choices: uniqueChoices(answer, ["장3도","단3도","완전4도","감3도",`반음 ${d}칸`]),
+        answer,
+        explain: `${root}에서 ${thirdLetter}까지는 반음 ${d}칸입니다. 그래서 ${answer}입니다. 메이저 코드라면 3도는 장3도여야 합니다.`
+      };
+    }
+
+    function qDegree() {
+      const root = rand(rootKeys());
+      const which = rand([[2,"3도"], [4,"5도"]]);
+      const answer = letterStep(root, which[0]);
+      const pool = lettersC;
+      return {
+        cat: "도수 세기",
+        root,
+        question: `${root}의 ${which[1]} 글자는?`,
+        hint: "도수는 시작 글자를 1로 포함해서 셉니다. 샵/플랫은 아직 생각하지 않습니다.",
+        choices: uniqueChoices(answer, pool),
+        answer,
+        explain: `${root}를 1로 세면 ${which[1]} 글자는 ${answer} 계열입니다. 예를 들어 D의 3도는 D-E-F라서 F 계열입니다.`
+      };
+    }
+
+    function qScale() {
+      const root = rand(rootKeys());
+      const scale = majorScales[root];
+      const degree = rand([1,2,3,4,5,6,7]);
+      const answer = scale[degree - 1];
+      const flat = useFlats(root);
+      const pool = [...new Set([
+        answer,
+        byVal(noteValues[root] + degree - 1, flat),
+        byVal(noteValues[answer] + 1, flat),
+        byVal(noteValues[answer] - 1, flat),
+        ...scale
+      ])].filter(x => noteValues[x] !== undefined);
+
+      return {
+        cat: "메이저 스케일",
+        root,
+        question: `${root} 메이저의 ${degree}도는?`,
+        hint: "메이저 스케일 공식: 온-온-반-온-온-온-반",
+        choices: uniqueChoices(answer, pool),
+        answer,
+        explain: `${root} 메이저 스케일은 ${scale.join(" - ")}입니다. 따라서 ${degree}도는 ${answer}입니다. 트라이어드는 여기서 1·3·5를 뽑습니다.`
+      };
+    }
+
+    function qTriad() {
+      const root = rand(rootKeys());
+      const triad = majorTriads[root];
+      const answer = triad.join(" ");
+      const flat = useFlats(root);
+
+      const wrongMinor = [root, byVal(noteValues[root] + 3, flat), triad[2]].join(" ");
+      const wrongFifth = [root, triad[1], byVal(noteValues[root] + 6, flat)].join(" ");
+      const wrongFourthName = [root, byVal(noteValues[root] + 4, flat), byVal(noteValues[root] + 7, flat)].join(" ");
+      const wrongInversion = [triad[1], triad[2], triad[0]].join(" ");
+      const pool = [wrongMinor, wrongFifth, wrongFourthName, wrongInversion, answer];
+
+      return {
+        cat: "트라이어드 공식",
+        root,
+        question: `${root} 메이저 트라이어드는?`,
+        hint: "메이저 트라이어드 = 1도 + 장3도 + 완전5도",
+        choices: uniqueChoices(answer, pool),
+        answer,
+        explain: `${root} 메이저는 ${answer}입니다. ${explainThird(root)} 5도는 완전5도라서 ${triad[2]}입니다.`
+      };
+    }
+
+    function makeQuestion(category) {
+      const cat = category === "all" ? rand(["note","half","interval","degree","scale","triad"]) : category;
+      if (cat === "note") return qNote();
+      if (cat === "half") return qHalf();
+      if (cat === "interval") return qInterval();
+      if (cat === "degree") return qDegree();
+      if (cat === "scale") return qScale();
+      return qTriad();
+    }
+
+    function drawChips() {
+      els.chips.innerHTML = "";
+      categories.forEach(([id, label]) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (state.category === id ? " active" : "");
+        b.textContent = label;
+        b.addEventListener("click", () => {
+          state.category = id;
+          state.forceSameCategory = false;
+          drawChips();
+          newQuestion();
+        });
+        els.chips.appendChild(b);
+      });
+    }
+
+    function shouldReview() {
+      return state.reviewQueue.length > 0 && state.total > 0 && state.total % 4 === 0;
+    }
+
+    function newQuestion(forceCat=null) {
+      let q;
+      if (!forceCat && shouldReview()) {
+        const old = state.reviewQueue.shift();
+        q = makeQuestion(old.category || state.category);
+        q.cat = "오답 재도전 · " + q.cat;
+      } else {
+        q = makeQuestion(forceCat || state.category);
+      }
+
+      state.current = q;
+      state.answered = false;
+
+      els.badge.textContent = q.cat;
+      els.question.textContent = q.question;
+      els.hint.textContent = q.hint;
+      els.feedback.className = "feedback";
+      els.feedbackTitle.textContent = "";
+      els.explain.textContent = "";
+      els.choices.innerHTML = "";
+
+      q.choices.forEach((choice, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.dataset.choice = choice;
+        btn.innerHTML = `<span class="num">${i + 1}</span><span>${choice}</span>`;
+        btn.addEventListener("click", () => answer(choice));
+        els.choices.appendChild(btn);
+      });
+
+      renderFret(q.root && majorTriads[q.root] ? q.root : "C");
+    }
+
+    function answer(choice) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const ok = choice === state.current.answer;
+      state.total += 1;
+
+      if (ok) {
+        state.correct += 1;
+        state.streak += 1;
+      } else {
+        state.streak = 0;
+        state.recentWrong.unshift({
+          q: state.current.question,
+          yours: choice,
+          answer: state.current.answer,
+          cat: state.current.cat.replace("오답 재도전 · ", "")
+        });
+        state.recentWrong = state.recentWrong.slice(0, 6);
+        state.reviewQueue.push({ category: state.category });
+      }
+
+      [...document.querySelectorAll(".choice")].forEach(btn => {
+        btn.disabled = true;
+        const c = btn.dataset.choice;
+        if (c === state.current.answer) btn.classList.add("correct");
+        if (c === choice && !ok) btn.classList.add("wrong");
+      });
+
+      els.feedback.className = "feedback show " + (ok ? "good" : "bad");
+      els.feedbackTitle.textContent = ok ? "정답!" : `정답은 ${state.current.answer}`;
+      els.explain.textContent = state.current.explain;
+
+      save();
+      renderStats();
+      renderMistakes();
+    }
+
+    function renderStats() {
+      els.correct.textContent = state.correct;
+      els.total.textContent = state.total;
+      els.streak.textContent = state.streak;
+      els.rate.textContent = state.total ? Math.round(state.correct / state.total * 100) + "%" : "0%";
+    }
+
+    function renderMistakes() {
+      if (state.recentWrong.length === 0) {
+        els.mistakes.textContent = "아직 오답이 없습니다.";
+        return;
+      }
+      els.mistakes.innerHTML = state.recentWrong.map(m => `
+        <div class="mistake">
+          <strong>${m.q}</strong><br>
+          내 답: ${m.yours}<br>
+          정답: ${m.answer}<br>
+          <span>${m.cat}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderFret(root) {
+      const triad = majorTriads[root] || majorTriads.C;
+      els.fretTitle.textContent = `${root} 메이저 1·3·5 미니 지판`;
+      const tuning = [["1E","E"],["2B","B"],["3G","G"],["4D","D"],["5A","A"],["6E","E"]];
+      const values = {
+        r: noteValues[triad[0]],
+        t: noteValues[triad[1]],
+        f: noteValues[triad[2]]
+      };
+
+      els.fretboard.innerHTML = "";
+      tuning.forEach(([label, open]) => {
+        const row = document.createElement("div");
+        row.className = "string";
+        const lab = document.createElement("div");
+        lab.className = "slabel";
+        lab.textContent = label;
+        row.appendChild(lab);
+
+        for (let fret = 0; fret <= 12; fret++) {
+          const val = (noteValues[open] + fret) % 12;
+          const cell = document.createElement("div");
+          cell.className = "fret";
+          if (val === values.r) { cell.classList.add("r"); cell.textContent = "1"; }
+          else if (val === values.t) { cell.classList.add("t"); cell.textContent = "3"; }
+          else if (val === values.f) { cell.classList.add("f"); cell.textContent = "5"; }
+          row.appendChild(cell);
+        }
+        els.fretboard.appendChild(row);
+      });
+    }
+
+    function save() {
+      localStorage.setItem("triadTrainerMobile", JSON.stringify({
+        correct: state.correct,
+        total: state.total,
+        streak: state.streak,
+        recentWrong: state.recentWrong
+      }));
+    }
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("triadTrainerMobile") || "{}");
+        state.correct = saved.correct || 0;
+        state.total = saved.total || 0;
+        state.streak = saved.streak || 0;
+        state.recentWrong = saved.recentWrong || [];
+      } catch {}
+    }
+
+    els.nextBtn.addEventListener("click", () => newQuestion());
+    els.bottomNextBtn.addEventListener("click", () => newQuestion());
+    els.againBtn.addEventListener("click", () => newQuestion(state.category === "all" ? "triad" : state.category));
+    els.randomBtn.addEventListener("click", () => {
+      state.category = "all";
+      drawChips();
+      newQuestion();
+    });
+    els.keySet.addEventListener("change", () => newQuestion());
+
+    document.addEventListener("keydown", e => {
+      if (["1","2","3","4"].includes(e.key) && !state.answered) {
+        const btn = document.querySelectorAll(".choice")[Number(e.key) - 1];
+        if (btn) btn.click();
+      }
+      if (e.key === "Enter" && state.answered) newQuestion();
+    });
+
+    load();
+    drawChips();
+    renderStats();
+    renderMistakes();
+    newQuestion();
+  </script>
+</body>
+</html>
